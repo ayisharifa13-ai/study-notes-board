@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Notes &amp; Flashcard Board</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #1c2744;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263354;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --danger: #f87171;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app { max-width: 1020px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    button, input, select, textarea { font: inherit; }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .composer-row {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .search-box { max-width: 260px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .tag-AIML { background: #e0e7ff; color: #3730a3; }
+    .tag-Java { background: #ffedd5; color: #9a3412; }
+    .tag-Python { background: #dcfce7; color: #166534; }
+    .tag-IDT { background: #fae8ff; color: #86198f; }
+    .tag-Other { background: #e2e8f0; color: #334155; }
+
+    .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 640px) {
+      .composer-row { grid-template-columns: 1fr; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Study Notes &amp; Flashcard Board</h1>
+        <p class="subtitle">Flip cards to quiz yourself • Saved automatically in your browser</p>
+      </div>
+      <button class="btn btn-ghost" id="themeToggle" type="button">Toggle Dark Mode</button>
+    </header>
+
+    <form class="composer" id="noteForm">
+      <div class="composer-row">
+        <input id="titleInput" type="text" placeholder="Topic or question (e.g., What is overfitting?)" required />
+        <select id="subjectInput">
+          <option value="AIML">AI/ML</option>
+          <option value="Java">Java</option>
+          <option value="Python">Python</option>
+          <option value="IDT">IDT</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <textarea id="bodyInput" placeholder="Write your note or flashcard answer..." required></textarea>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary" type="submit">+ Add Note</button>
+      </div>
+    </form>
+
+    <div class="toolbar">
+      <div class="filters" id="filterBar">
+        <button class="chip active" data-filter="All" type="button">All</button>
+        <button class="chip" data-filter="AIML" type="button">AI/ML</button>
+        <button class="chip" data-filter="Java" type="button">Java</button>
+        <button class="chip" data-filter="Python" type="button">Python</button>
+        <button class="chip" data-filter="IDT" type="button">IDT</button>
+        <button class="chip" data-filter="Other" type="button">Other</button>
+      </div>
+      <input class="search-box" id="searchInput" type="search" placeholder="Search notes..." />
+    </div>
+
+    <section class="grid" id="notesGrid"></section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rifa_study_notes_v1";
+    const THEME_KEY = "rifa_notes_theme_v1";
+
+    const starterNotes = [
+      { id: "1", subject: "AIML", title: "Overfitting (Flashcard)", body: "When a model memorizes training data too closely and fails on new, unseen examples." },
+      { id: "2", subject: "Java", title: "OOP Encapsulation", body: "Bundling data and methods together while hiding internal fields with private access modifiers." },
+      { id: "3", subject: "Python", title: "List vs. Tuple", body: "Lists are mutable [like this]; tuples are immutable (like this) and safer for fixed data." }
+    ];
+
+    let notes = loadNotes();
+    let activeFilter = "All";
+    let searchQuery = "";
+    const flippedIds = new Set();
+
+    function loadNotes() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : starterNotes;
+        return Array.isArray(parsed) ? parsed : starterNotes;
+      } catch {
+        return starterNotes;
+      }
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch {
+        // Ignore storage quota/privacy blocks
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render() {
+      const grid = document.getElementById("notesGrid");
+      const filtered = notes.filter((n) => {
+        const matchesTag = activeFilter === "All" || n.subject === activeFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          n.title.toLowerCase().includes(q) ||
+          n.body.toLowerCase().includes(q) ||
+          n.subject.toLowerCase().includes(q);
+        return matchesTag && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No matching notes yet. Add one above!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((note) => {
+          const isFlipped = flippedIds.has(note.id);
+          const displayTitle = isFlipped ? "Answer" : escapeHtml(note.title);
+          const preview = note.body.length > 90 ? note.body.slice(0, 90) + "..." : note.body;
+          const displayBody = escapeHtml(isFlipped ? note.body : preview);
+          const safeSubject = ["AIML", "Java", "Python", "IDT", "Other"].includes(note.subject)
+            ? note.subject
+            : "Other";
+
+          return `
+            <article class="card" data-id="${escapeHtml(note.id)}">
+              <div>
+                <span class="badge tag-${safeSubject}">${escapeHtml(safeSubject)}</span>
+                <h3>${displayTitle}</h3>
+                <p>${displayBody}</p>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-ghost flip-btn" type="button">
+                  ${isFlipped ? "Show Question" : "Flip Card"}
+                </button>
+                <button class="btn btn-danger delete-btn" type="button">Delete</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const notesGrid = document.getElementById("notesGrid");
+    notesGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".card");
+      if (!card) return;
+      const id = card.dataset.id;
+
+      if (e.target.closest(".flip-btn")) {
+        if (flippedIds.has(id)) flippedIds.delete(id);
+        else flippedIds.add(id);
+        render();
+      } else if (e.target.closest(".delete-btn")) {
+        notes = notes.filter((n) => n.id !== id);
+        flippedIds.delete(id);
+        saveNotes();
+        render();
+      }
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      const subject = document.getElementById("subjectInput").value;
+      const body = document.getElementById("bodyInput").value.trim();
+      if (!title || !body) return;
+
+      notes.unshift({ id: String(Date.now()), subject, title, body });
+      saveNotes();
+      e.target.reset();
+      render();
+    });
+
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === btn));
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    const themeBtn = document.getElementById("themeToggle");
+    try {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        document.body.classList.add("dark");
+      }
+    } catch {}
+
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      try {
+        localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
+      } catch {}
+    });
+
+    render();
+  </script>
+</body>
+</html>
